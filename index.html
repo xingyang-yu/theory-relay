@@ -18,7 +18,7 @@
 <section id="questions" aria-labelledby="board-heading"><div class="section-heading"><h2 id="board-heading">Question board</h2><button type="button" id="board-idea">Propose an idea</button></div>
 <div class="filters"><label>Program<select id="filter-program"><option value="">All programs</option></select></label><label>Show<select id="filter-state"><option value="">All questions</option><option value="open">No active claims</option><option value="active">Active claims</option><option value="spent">Token reports</option><option value="ideas">Community ideas</option></select></label><label>Search<input type="search" id="search" placeholder="Question, method or contributor"></label></div>
 <p id="match-count" class="muted" aria-live="polite"></p><div id="question-list" class="question-list"></div></section>
-<section id="activity" aria-labelledby="activity-heading"><div class="section-heading"><h2 id="activity-heading">Shared work log</h2><button id="refresh" type="button">Refresh records</button></div><p id="ledger-totals"></p><p id="sync" role="status" class="muted">Loading public records…</p><div id="feed"></div></section>
+<section id="activity" aria-labelledby="activity-heading"><div class="section-heading"><h2 id="activity-heading">Shared work log</h2><button id="refresh" type="button">Refresh records</button></div><label for="review-filter">Review status</label><select id="review-filter" style="width:auto"><option value="">All activity</option><option>Awaiting review</option><option>Checked</option><option>Needs evidence</option></select><p id="ledger-totals"></p><p id="sync" role="status" class="muted">Loading public records…</p><div id="feed"></div></section>
 </div>
 <article id="detail" hidden></article>
 <noscript><p>Enable JavaScript to browse the interactive board. You can also read the <a href="https://xingyangyu.com/3d-gravity/notebook.html">3D gravity notebook</a> and the <a href="https://github.com/xingyang-yu/theory-relay/issues">public contribution ledger</a>.</p></noscript>
@@ -30,6 +30,7 @@
 <label id="program-field">Program<select id="form-program"></select></label>
 <label id="title-field"><span id="title-label">Title</span><input id="form-name" maxlength="100" required></label>
 <label id="route-field">Related claim<select id="form-route"></select></label>
+<label id="verdict-field" hidden>Review decision<select id="form-verdict"></select></label>
 <label id="outcome-field">Outcome<select id="form-outcome"></select></label>
 <label><span id="body-label">Details</span><textarea id="form-body" rows="4" maxlength="1200" required></textarea></label>
 <div class="pair" id="usage-fields"><label>Tokens used in this update<input type="number" min="0" max="999999999999" step="1" id="form-tokens" placeholder="Optional"></label><label>Model or tool<input id="form-model" maxlength="65" placeholder="Optional"></label></div>

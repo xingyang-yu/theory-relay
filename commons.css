@@ -65,3 +65,7 @@ dialog .pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 .error{color:#9a282f}
 @media(max-width:850px){.program-grid{grid-template-columns:1fr 1fr}.question{grid-template-columns:minmax(85px,14%) 1fr minmax(115px,19%)}}
 @media(max-width:580px){.mast,.mast nav{gap:.75rem}.mast{align-items:flex-start}.mast nav{font-size:.85rem}.hero{grid-template-columns:1fr}.hero img{display:none}.program-grid{gap:.65rem}.program{padding:.75rem}.program h3{font-size:1.18rem}.program p{font-size:.9rem}.filters{grid-template-columns:1fr 1fr}.filters label:last-child{grid-column:1/-1}.question{display:flex;align-items:flex-start;flex-direction:column;gap:.15rem}.meta{text-align:left}footer{align-items:flex-start;flex-direction:column}}
+
+.review{margin:.8rem 0;padding:.55rem .9rem;border-left:3px solid var(--line)}
+.review strong{font-size:.92rem}
+.review button{display:block;margin:.45rem 0 0;font-size:.88rem}

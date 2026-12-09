@@ -1,12 +1,12 @@
 import { programs } from "./programs.js";
-import { issues, outcomes, makeBoard, readSharedIssues, submissionUrl, publicUrl } from "./ledger.js";
+import { issues, outcomes, verdicts, makeBoard, readSharedIssues, submissionUrl, publicUrl } from "./ledger.js";
 
 const $ = id => document.getElementById(id);
 const programFor = id => programs.find(p => p.id === id);
 const formatter = new Intl.NumberFormat("en");
 const count = (n, word) => formatter.format(n) + " " + word + (n === 1 ? "" : "s");
 const date = iso => new Date(iso).toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"});
-const cacheKey = "theory-relay-public-ledger-v1";
+const cacheKey = "theory-relay-public-ledger-v2";
 let records = [], synced = 0, busy = false, message = "Loading public records…", edit;
 try {
   const cache = JSON.parse(localStorage.getItem(cacheKey));
@@ -94,8 +94,12 @@ function renderHome() {
   $("refresh").disabled = busy;
   const feed = $("feed");
   feed.replaceChildren();
-  for (const {q,e} of events) feed.append(eventRow(q,e,true));
-  if (!events.length) feed.append(el("p",synced ? "No contributions recorded yet. Pick a question to start an approach." : "Waiting for public records.","empty"));
+  const status = $("review-filter").value;
+  for (const {q,e} of events) {
+    if (!status || (e.kind === "update" && (e.review?.verdict || "Awaiting review") === status)) feed.append(eventRow(q,e,true));
+  }
+  if (status && !feed.childElementCount && synced) feed.append(el("p","No results with this review status.","empty"));
+  else if (!events.length) feed.append(el("p",synced ? "No contributions recorded yet. Pick a question to start an approach." : "Waiting for public records.","empty"));
 }
 
 function eventRow(q,e,showQuestion) {
@@ -111,6 +115,16 @@ function eventRow(q,e,showQuestion) {
   row.append(el("p",e.text));
   if (e.route) row.append(el("small","Related claim #" + e.route + " "));
   if (e.url) row.append(link("Evidence",e.url));
+  if (e.kind === "update") {
+    const review = el("div",null,"review");
+    review.append(el("strong",e.review?.verdict || "Awaiting review"));
+    if (e.review) {
+      review.append(el("p",e.review.text),link("Review by @" + e.review.author,issues + "/" + e.review.number));
+      if (e.review.url) review.append(document.createTextNode(" · "),link("Review evidence",e.review.url));
+    }
+    if (e.revision) review.append(button("Maintainer review",()=>openForm("review",q,e)));
+    row.append(review);
+  }
   return row;
 }
 
@@ -156,7 +170,7 @@ function renderDetail(q) {
   d.replaceChildren(inner);
 }
 async function copyBrief(q) {
-  const lines=[programFor(q.program).name,q.title,q.text,q.step && "First calculation: " + q.step,q.source && new URL(q.source,location.href).href,q.other,tokenText(q),...q.events.map(e => [e.kind,"@" + e.author,e.title,e.text,e.outcome,e.model,e.tokens != null && count(e.tokens,"token"),e.url].filter(x=>x!==false&&x!=null&&x!=="").join(" · "))];
+  const lines=[programFor(q.program).name,q.title,q.text,q.step && "First calculation: " + q.step,q.source && new URL(q.source,location.href).href,q.other,tokenText(q),...q.events.map(e => [e.kind,"@" + e.author,e.title,e.text,e.outcome,e.kind === "update" && (e.review?.verdict || "Awaiting review"),e.review?.text,e.model,e.tokens != null && count(e.tokens,"token"),e.url].filter(x=>x!==false&&x!=null&&x!=="").join(" · "))];
   const brief = lines.filter(Boolean).join("\n\n");
   try { await navigator.clipboard.writeText(brief); $("copy-status").textContent = "Research brief copied."; }
   catch { const t=el("textarea"); t.value=brief; t.setAttribute("aria-label","Research brief"); $("copy-status").replaceChildren(t); t.select(); }
@@ -196,32 +210,44 @@ async function sync() {
   } finally { busy=false; render(); }
 }
 
-function openForm(kind,q=null) {
+function openForm(kind,q=null,result=null) {
   const form=$("contribution");
-  edit={kind,q};
+  edit={kind,q,result};
   form.reset();
   $("form-error").textContent="";
-  $("form-title").textContent={idea:"Propose an idea",claim:"Claim an approach",update:"Log progress & tokens"}[kind];
+  $("form-title").textContent={idea:"Propose an idea",claim:"Claim an approach",update:"Log progress & tokens",review:"Review a result"}[kind];
   $("form-context").textContent=q ? q.title : "A new question appears on the public board after you publish it.";
   $("program-field").hidden=kind!=="idea";
   $("form-program").value=q?.program || $("filter-program").value || programs[0].id;
-  $("title-label").textContent={idea:"Research question",claim:"Name your approach",update:"Summarize this update"}[kind];
-  $("body-label").textContent={idea:"Idea, assumptions and first check",claim:"What will you try first?",update:"What did you try, what happened, and what should someone try next?"}[kind];
+  $("title-label").textContent={idea:"Research question",claim:"Name your approach",update:"Summarize this update",review:"Review title"}[kind];
+  $("body-label").textContent={idea:"Idea, assumptions and first check",claim:"What will you try first?",update:"What did you try, what happened, and what should someone try next?",review:"Which step did you check, and what evidence supports your decision?"}[kind];
+  const review=kind==="review";
+  $("verdict-field").hidden=!review;
+  $("title-field").hidden=review;
+  if (review) {
+    $("form-name").value="Review of record #" + result.number;
+    $("form-context").textContent=result.title + " · Reviewer: @xingyang-yu. This decision applies to the current version of the submitted result.";
+  }
   const update=kind==="update";
   $("route-field").hidden=$("outcome-field").hidden=$("usage-fields").hidden=!update;
   $("form-route").replaceChildren(); option($("form-route"),"","Independent update");
   for (const c of q?.claims || []) option($("form-route"),String(c.number),c.title+" · @"+c.author);
-  $("editor").showModal(); $("form-name").focus();
+  $("editor").showModal(); $(review ? "form-verdict" : "form-name").focus();
 }
 $("contribution").addEventListener("submit",event=>{
   event.preventDefault();
-  const {kind,q}=edit;
+  const {kind,q,result}=edit;
   const title=$("form-name").value.trim(), note=$("form-body").value.trim();
   const url=$("form-url").value.trim();
   if (!title || !note || (url && !publicUrl(url))) { $("form-error").textContent="Enter a title, a description and an HTTP(S) reference if supplied."; return; }
   const meta={kind, program:q?.program || $("form-program").value};
   if (q) meta.question=q.id;
   if (url) meta.url=url;
+  if (kind==="review") {
+    meta.target=result.number;
+    meta.revision=result.revision;
+    meta.verdict=$("form-verdict").value;
+  }
   if (kind==="update") {
     meta.route=Number($("form-route").value)||null;
     meta.outcome=$("form-outcome").value;
@@ -237,6 +263,8 @@ for (const p of programs) {
   option($("filter-program"),p.id,p.name);
   option($("form-program"),p.id,p.name);
 }
+for (const verdict of verdicts) option($("form-verdict"),verdict,verdict);
+$("review-filter").onchange=()=>renderHome();
 for (const status of outcomes) option($("form-outcome"),status,status);
 $("dismiss").onclick=()=>$("editor").close();
 $("hero-idea").onclick=$("board-idea").onclick=()=>openForm("idea");
