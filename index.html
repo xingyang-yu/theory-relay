@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Theory Relay · Open collaboration in theoretical physics</title>
+<meta name="description" content="Four open programs in theoretical physics. Claim a question, share an idea, or see which approaches and token budgets others have already tried.">
+<link rel="canonical" href="./">
+<meta property="og:title" content="Theory Relay · Open collaboration in theoretical physics"><meta property="og:description" content="Open questions and shared research logs in quantum gravity and formal QFT."><meta property="og:type" content="website">
+<meta name="theme-color" content="#753c41"><link rel="stylesheet" href="commons.css"><script type="module" src="commons.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast shell"><a class="brand" href="#programs"><span aria-hidden="true">TR</span> Theory Relay</a><nav aria-label="Main navigation"><a href="#questions">Questions</a><a href="#activity">Work log</a><a href="https://xingyangyu.com/3d-gravity/notebook.html">Gravity notebook</a></nav></header>
+<main id="main" class="shell">
+<div id="home">
+<section class="hero"><div><h1>Theory <em>Relay.</em></h1><p>Open collaboration in theoretical physics. Check what others have tried, claim an approach, or bring a question of your own.</p><button class="primary" id="hero-idea">Propose an idea</button></div><img src="geometry.svg" width="250" height="210" alt="" aria-hidden="true"></section>
+<section id="programs" aria-labelledby="program-heading"><div class="section-heading"><h2 id="program-heading">Research programs</h2></div><div class="program-grid" id="program-list"></div></section>
+<section id="questions" aria-labelledby="board-heading"><div class="section-heading"><h2 id="board-heading">Question board</h2><button type="button" id="board-idea">Propose an idea</button></div>
+<div class="filters"><label>Program<select id="filter-program"><option value="">All programs</option></select></label><label>Show<select id="filter-state"><option value="">All questions</option><option value="open">No active claims</option><option value="active">Active claims</option><option value="spent">Token reports</option><option value="ideas">Community ideas</option></select></label><label>Search<input type="search" id="search" placeholder="Question, method or contributor"></label></div>
+<p id="match-count" class="muted" aria-live="polite"></p><div id="question-list" class="question-list"></div></section>
+<section id="activity" aria-labelledby="activity-heading"><div class="section-heading"><h2 id="activity-heading">Shared work log</h2><button id="refresh" type="button">Refresh records</button></div><p id="ledger-totals"></p><p id="sync" role="status" class="muted">Loading public records…</p><div id="feed"></div></section>
+</div>
+<article id="detail" hidden></article>
+<noscript><p>Enable JavaScript to browse the interactive board. You can also read the <a href="https://xingyangyu.com/3d-gravity/notebook.html">3D gravity notebook</a> and the <a href="https://github.com/xingyang-yu/theory-relay/issues">public contribution ledger</a>.</p></noscript>
+</main>
+<footer class="shell"><a href="https://github.com/xingyang-yu/theory-relay">Project repository</a><span>Read freely. A GitHub account lets you publish contributions.</span><a href="https://github.com/xingyang-yu/theory-relay/issues">Public records on GitHub</a></footer>
+<dialog id="editor" aria-labelledby="form-title">
+<form id="contribution"><div class="modal-head"><h2 id="form-title">Contribution</h2><button type="button" id="dismiss" aria-label="Close form">Close</button></div>
+<p id="form-context" class="muted"></p>
+<label id="program-field">Program<select id="form-program"></select></label>
+<label id="title-field"><span id="title-label">Title</span><input id="form-name" maxlength="100" required></label>
+<label id="route-field">Related claim<select id="form-route"></select></label>
+<label id="outcome-field">Outcome<select id="form-outcome"></select></label>
+<label><span id="body-label">Details</span><textarea id="form-body" rows="4" maxlength="1200" required></textarea></label>
+<div class="pair" id="usage-fields"><label>Tokens used in this update<input type="number" min="0" max="999999999999" step="1" id="form-tokens" placeholder="Optional"></label><label>Model or tool<input id="form-model" maxlength="65" placeholder="Optional"></label></div>
+<label>Evidence or reference URL<input type="url" id="form-url" maxlength="350" placeholder="https://… (optional)"></label>
+<p class="muted">Review the public record on GitHub, then choose Create. Return here to see it in the work log.</p><p class="error" id="form-error" role="alert"></p><button class="primary" type="submit">Continue on GitHub</button></form>
+</dialog>
+</body></html>
